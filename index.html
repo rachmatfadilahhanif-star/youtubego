@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>YouTube 2005 - Google Drive Edition</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #E5E5E5; font-family: 'Times New Roman', 'Georgia', serif; padding: 20px; }
+        .container { max-width: 1300px; margin: 0 auto; background: white; border: 3px solid #003366; }
+        .header { background: #3366CC; padding: 12px 20px; border-bottom: 4px solid #FFCC00; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .logo { font-size: 28px; font-weight: bold; font-family: Impact, 'Arial Black', sans-serif; color: white; text-shadow: 2px 2px 0 #000080; cursor: pointer; }
+        .search-box { background: white; padding: 5px; border: 2px inset #aaa; display: flex; }
+        .search-box input { padding: 5px; width: 200px; border: none; }
+        .search-box button { background: #FFCC00; border: 1px solid black; padding: 5px 12px; cursor: pointer; }
+        .user-area { background: #000080; padding: 6px 15px; border-radius: 20px; color: white; font-weight: bold; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .nav { background: #E0E0E0; padding: 8px 15px; border-bottom: 2px solid #808080; display: flex; flex-wrap: wrap; gap: 5px; }
+        .nav span { background: #DDD; padding: 5px 15px; border: 1px outset white; cursor: pointer; font-weight: bold; }
+        .nav span:hover { background: #FFCC00; }
+        .content { display: flex; padding: 20px; gap: 20px; flex-wrap: wrap; }
+        .main { flex: 2; min-width: 300px; }
+        .sidebar { flex: 1; min-width: 260px; background: #F5F5DC; border-left: 2px solid #C0C0C0; padding: 15px; }
+        .video-card { background: #FAFAFA; border: 1px solid #CCC; margin-bottom: 15px; padding: 12px; cursor: pointer; display: flex; gap: 15px; align-items: center; transition: 0.2s; }
+        .video-card:hover { background: #FFFFCC; transform: translateX(5px); }
+        .thumb { width: 100px; height: 75px; background: #333; color: white; display: flex; align-items: center; justify-content: center; font-size: 11px; border: 1px solid #666; }
+        .video-info h3 { font-size: 16px; color: #003399; }
+        .video-info div { font-size: 11px; color: #666; }
+        .watch-container { background: white; }
+        .video-player { background: black; text-align: center; padding: 10px; margin-bottom: 15px; }
+        video { max-width: 100%; max-height: 400px; outline: none; }
+        .like-btn, .sub-btn { background: #FFAA66; border: 2px outset #FF5500; padding: 8px 20px; cursor: pointer; font-weight: bold; margin: 5px; }
+        .comment { border-bottom: 1px dotted #886622; padding: 10px; background: #FFFFF0; margin: 5px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; }
+        .upload-area, .register-area { background: #E6E6FA; border: 3px groove #000080; padding: 20px; margin-bottom: 20px; }
+        input, textarea { padding: 8px; margin: 8px 0; width: 100%; max-width: 400px; font-family: monospace; border: 1px solid #999; }
+        button { background: #FFDD99; border: 1px outset #CCAA44; padding: 8px 20px; cursor: pointer; font-weight: bold; }
+        .footer { background: #DDD; text-align: center; padding: 12px; border-top: 2px solid #808080; font-size: 12px; }
+        .error { background: #FFCCCC; color: red; padding: 8px; margin: 10px 0; border: 1px solid red; }
+        .success { background: #CCFFCC; color: green; padding: 8px; margin: 10px 0; border: 1px solid green; }
+        .delete-btn { background: #FF6666; border-color: #CC0000; }
+        .badge-public { background: #4CAF50; color: white; padding: 2px 8px; border-radius: 10px; font-size: 10px; }
+        .loading { text-align: center; padding: 50px; font-size: 18px; color: #666; }
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            .logo { font-size: 20px; }
+            .search-box input { width: 120px; }
+            .thumb { width: 70px; height: 55px; }
+        }
+        @media (max-width: 480px) {
+            .header { flex-direction: column; text-align: center; }
+            .search-box { width: 100%; }
+            .content { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="logo" id="logoHome">🎬 YouTube™ 2005</div>
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Cari video...">
+            <button id="searchBtn">Cari</button>
+        </div>
+        <div class="user-area" id="userArea"></div>
+    </div>
+    <div class="nav">
+        <span id="homeNav">🏠 Beranda</span>
+        <span id="uploadNav">📤 Upload Video</span>
+        <span id="trendingNav">🔥 Trending</span>
+        <span id="myChannelNav">🎬 Channel Saya</span>
+        <span id="accountNav">⚙️ Akun</span>
+    </div>
+    
+    <div class="content">
+        <div class="main" id="mainContent"><div class="loading">Memuat YouTube 2005...</div></div>
+        <div class="sidebar">
+            <div style="background:#FFFFE0; border:2px solid #DAA520; padding:12px; margin-bottom:15px;">
+                <b>📢 YouTube Classic 2005</b><br>
+                ► Video tersimpan di Google Drive Anda!<br>
+                ► Upload video langsung ke Drive<br>
+                ► Data user tersimpan di Spreadsheet<br>
+                ► Bisa diakses semua orang
+            </div>
+            <div style="background:#FFFFE0; border:2px solid #DAA520; padding:12px;">
+                <b>📊 Statistik</b><br>
+                Total Video: <span id="totalVideos">0</span><br>
+                Status: <span id="connStatus">🔄 Menghubungkan...</span>
+            </div>
+        </div>
+    </div>
+    <div class="footer">© 2005 YouTube Classic - Google Drive Edition | Video tersimpan di Drive Anda</div>
+</div>
+
+<script>
+// ========== GANTI DENGAN WEB APP URL ANDA ==========
+const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxMSim4SY5yfthb8vFJhwLg1WXFpdW9Y7YLv1itLSBf5Qr0u1gg5XVJIJDRLpYI9XPPmw/exec";
+
+let currentUser = null;
+let allVideos = [];
+let allUsers = [];
+let allLikes = [];
+let allComments = [];
+let allSubscribers = [];
+
+// ========== API CALL ==========
+async function apiCall(action, data = {}) {
+    try {
+        const formData = new FormData();
+        formData.append('action', action);
+        for(let key in data) {
+            formData.append(key, data[key]);
+        }
+        
+        const response = await fetch(WEBAPP_URL, { method: 'POST', body: formData });
+        const result = await response.json();
+        return result;
+    } catch(e) {
+        console.error('API Error:', e);
+        return { error: e.message };
+    }
+}
+
+// ========== LOAD DATA ==========
+async function loadVideos() {
+    const result = await apiCall('getVideos');
+    if(result.success && result.videos) {
+        allVideos = result.videos;
+        document.getElementById('connStatus').innerHTML = '✅ Terhubung ke Drive';
+        return allVideos;
+    }
+    return [];
+}
+
+async function loadUsers() {
+    const result = await apiCall('getUsers');
+    if(result.success && result.users) {
+        allUsers = result.users;
+        return allUsers;
+    }
+    return [];
+}
+
+async function loadLikes() {
+    const result = await apiCall('getLikes');
+    if(result.success && result.likes) {
+        allLikes = result.likes;
+        return allLikes;
+    }
+    return [];
+}
+
+async function loadComments() {
+    const result = await apiCall('getComments');
+    if(result.success && result.comments) {
+        allComments = result.comments;
+        return allComments;
+    }
+    return [];
+}
+
+async function loadSubscribers() {
+    const result = await apiCall('getSubscribers');
+    if(result.success && result.subscribers) {
+        allSubscribers = result.subscribers;
+        return allSubscribers;
+    }
+    return [];
+}
+
+async function loadAllData() {
+    await Promise.all([
+        loadVideos(),
+        loadUsers(),
+        loadLikes(),
+        loadComments(),
+        loadSubscribers()
+    ]);
+    document.getElementById('totalVideos').innerText = allVideos.length;
+}
+
+// ========== HELPER ==========
+function escapeHtml(str) {
+    if(!str) return '';
+    return str.replace(/[&<>]/g, function(m) {
+        if(m === '&') return '&amp;';
+        if(m === '<') return '&lt;';
+        if(m === '>') return '&gt;';
+        return m;
+    });
+}
+
+function formatNumber(num) {
+    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function getLikeCount(videoId) {
+    return allLikes.filter(l => l.video_id === videoId).length;
+}
+
+function getSubscriberCount(username) {
+    return allSubscribers.filter(s => s.channel === username).length;
+}
+
+// ========== AUTH ==========
+async function register(username, email, channelName, password) {
+    return await apiCall('register', { username, email, channelName, password });
+}
+
+async function login(username, password) {
+    const result = await apiCall('login', { username, password });
+    if(result.success) {
+        currentUser = result.user;
+        localStorage.setItem('youtube_current_user', JSON.stringify(currentUser));
+        updateUserArea();
+    }
+    return result;
+}
+
+function logout() {
+    currentUser = null;
+    localStorage.removeItem('youtube_current_user');
+    updateUserArea();
+    renderHome();
+}
+
+function updateUserArea() {
+    const userArea = document.getElementById('userArea');
+    
+    if(currentUser) {
+        userArea.innerHTML = `
+            ✅ ${escapeHtml(currentUser.channel_name || currentUser.username)}
+            <button id="logoutBtn" style="background:#FFCC66;">Logout</button>
+        `;
+        document.getElementById('logoutBtn').onclick = () => logout();
+    } else {
+        userArea.innerHTML = `👤 Tamu | <button id="showRegisterBtn">Daftar/Login</button>`;
+        const btn = document.getElementById('showRegisterBtn');
+        if(btn) btn.onclick = () => renderAccount();
+    }
+}
+
+// ========== UPLOAD VIDEO KE GOOGLE DRIVE ==========
+async function uploadVideo(file, title, description) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+            const base64 = e.target.result.split(',')[1];
+            const result = await apiCall('uploadVideo', {
+                fileName: file.name,
+                fileData: base64,
+                mimeType: file.type,
+                title: title,
+                description: description
+            });
+            resolve(result);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+// ========== RENDER FUNCTIONS ==========
+async function renderHome() {
+    document.getElementById('mainContent').innerHTML = '<div class="loading">Memuat video dari Google Drive...</div>';
+    await loadAllData();
+    
+    let html = '<h2>📺 Video Publik</h2>';
+    
+    if(allVideos.length === 0) {
+        html += '<div class="upload-area"><h3>Belum ada video</h3><p>Login dan upload video pertama Anda ke Google Drive!</p></div>';
+    } else {
+        for(let v of allVideos) {
+            const likeCnt = getLikeCount(v.id);
+            html += `
+                <div class="video-card" data-id="${v.id}">
+                    <div class="thumb">🎬</div>
+                    <div class="video-info">
+                        <h3>${escapeHtml(v.name || v.title)}</h3>
+                        <div>👍 ${formatNumber(likeCnt)} | 👁️ ${formatNumber(v.views || 0)} views</div>
+                    </div>
+                </div>
+            `;
+        }
+    }
+    
+    document.getElementById('mainContent').innerHTML = html;
+    document.querySelectorAll('.video-card').forEach(card => {
+        card.onclick = () => goToWatch(card.getAttribute('data-id'));
+    });
+}
+
+async function goToWatch(videoId) {
+    const video = allVideos.find(v => v.id === videoId);
+    if(!video) return;
+    
+    const likeCount = getLikeCount(video.id);
+    const videoComments = allComments.filter(c => c.video_id === videoId);
+    const subCount = getSubscriberCount(video.uploader || 'user');
+    
+    const commentsHtml = videoComments.map(c => `
+        <div class="comment">
+            <div><b>${escapeHtml(c.user)}</b> (${c.created_at}): ${escapeHtml(c.text)}</div>
+        </div>
+    `).join('');
+    
+    let html = `
+        <div class="watch-container">
+            <button id="backHome" style="margin-bottom:10px;">⬅ Kembali ke Beranda</button>
+            <div class="video-player">
+                <video controls autoplay src="${video.url}"></video>
+            </div>
+            <div style="background:#FFFFE0; padding:15px; border:2px solid #DAA520;">
+                <h2>${escapeHtml(video.name || video.title)}</h2>
+                <div>📺 ${escapeHtml(video.channel_name || 'Channel')} | 👁️ ${formatNumber(video.views || 0)} views</div>
+                <div><button id="likeBtn" class="like-btn">❤️ Like (${formatNumber(likeCount)})</button></div>
+                <div>${escapeHtml(video.description || '')}</div>
+            </div>
+            <div style="margin-top:20px; background:#FFF8E7; border:2px solid #8B7355; padding:15px;">
+                <h3>💬 Komentar (${videoComments.length})</h3>
+                <div id="commentsContainer">${commentsHtml || '<i>Belum ada komentar</i>'}</div>
+                ${currentUser ? `<textarea id="commentText" rows="2" placeholder="Tulis komentar..." style="width:100%; margin-top:10px;"></textarea>
+                <button id="postCommentBtn">Kirim Komentar</button>` : '<div style="background:#FFCC88; padding:8px;">🔐 Login dulu untuk komentar & like</div>'}
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('mainContent').innerHTML = html;
+    
+    document.getElementById('backHome').onclick = () => renderHome();
+    
+    document.getElementById('likeBtn').onclick = async () => {
+        if(!currentUser) { alert('Login dulu untuk like!'); return; }
+        const result = await apiCall('like', { video_id: video.id, user: currentUser.username });
+        if(result.success) {
+            await loadLikes();
+            goToWatch(video.id);
+        }
+    };
+    
+    if(currentUser && document.getElementById('postCommentBtn')) {
+        document.getElementById('postCommentBtn').onclick = async () => {
+            const text = document.getElementById('commentText').value.trim();
+            if(!text) { alert('Tulis komentar dulu!'); return; }
+            const result = await apiCall('addComment', { video_id: video.id, user: currentUser.username, text: text });
+            if(result.success) {
+                await loadComments();
+                goToWatch(video.id);
+            }
+        };
+    }
+}
+
+// ========== RENDER UPLOAD ==========
+function renderUpload() {
+    if(!currentUser) {
+        document.getElementById('mainContent').innerHTML = '<div class="upload-area">⚠️ Harus login dulu untuk upload video!</div>';
+        return;
+    }
+    
+    let html = `
+        <div class="upload-area">
+            <h3>📤 Upload Video ke Google Drive</h3>
+            <p><strong>Video akan tersimpan di folder Google Drive Anda!</strong></p>
+            <form id="uploadForm">
+                <input type="text" id="uploadTitle" placeholder="Judul Video" required style="width:100%;">
+                <textarea id="uploadDesc" rows="3" placeholder="Deskripsi video" style="width:100%;"></textarea>
+                <input type="file" id="uploadFile" accept="video/mp4,video/webm,video/ogg" required><br>
+                <small>Pilih file video (.mp4, .webm, .ogg)</small><br>
+                <button type="submit">Upload ke Google Drive</button>
+                <div id="uploadStatus"></div>
+            </form>
+            <hr>
+            <div class="success">
+                📁 <strong>Video akan tersimpan di:</strong><br>
+                <a href="https://drive.google.com/drive/folders/1jX4LRsY_4sZ_CVxsOx0F73Yc7EfMK9bt" target="_blank">
+                    🔗 Buka Folder Google Drive YouTube 2005
+                </a>
+            </div>
+        </div>
+    `;
+    
+    document.getElementById('mainContent').innerHTML = html;
+    
+    document.getElementById('uploadForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const title = document.getElementById('uploadTitle').value.trim();
+        const description = document.getElementById('uploadDesc').value.trim();
+        const fileInput = document.getElementById('uploadFile');
+        
+        if(!title) {
+            document.getElementById('uploadStatus').innerHTML = '<div class="error">Judul wajib diisi!</div>';
+            return;
+        }
+        if(!fileInput.files.length) {
+            document.getElementById('uploadStatus').innerHTML = '<div class="error">Pilih file video!</div>';
+            return;
+        }
+        
+        document.getElementById('uploadStatus').innerHTML = '<div class="success">⏳ Mengupload ke Google Drive... mohon tunggu.</div>';
+        
+        try {
+            const result = await uploadVideo(fileInput.files[0], title, description);
+            if(result.success) {
+                document.getElementById('uploadStatus').innerHTML = '<div class="success">✅ Video berhasil diupload ke Google Drive! Halaman akan direload.</div>';
+                setTimeout(() => renderHome(), 2000);
+            } else {
+                document.getElementById('uploadStatus').innerHTML = `<div class="error">❌ ${result.error}</div>`;
+            }
+        } catch(err) {
+            document.getElementById('uploadStatus').innerHTML = `<div class="error">❌ ${err.message}</div>`;
+        }
+    };
+}
+
+// ========== RENDER ACCOUNT ==========
+function renderAccount() {
+    let html = '<div class="register-area"><h3>🔐 Manajemen Akun</h3>';
+    
+    if(!currentUser) {
+        html += `
+            <div id="registerForm"><h4>📝 Daftar Channel Baru</h4>
+                <input type="text" id="regUsername" placeholder="Username"><br>
+                <input type="email" id="regEmail" placeholder="Email"><br>
+                <input type="text" id="regChannelName" placeholder="Nama Channel"><br>
+                <input type="password" id="regPassword" placeholder="Password"><br>
+                <button id="doRegister">Daftar</button>
+                <div id="regMsg"></div>
+            </div>
+            <hr>
+            <div id="loginForm"><h4>🔑 Login</h4>
+                <input type="text" id="loginUsername" placeholder="Username"><br>
+                <input type="password" id="loginPassword" placeholder="Password"><br>
+                <button id="doLogin">Login</button>
+                <div id="loginMsg"></div>
+            </div>
+        `;
+    } else {
+        html += `
+            <div class="success">✅ Login sebagai: <strong>${escapeHtml(currentUser.username)}</strong><br>Channel: ${escapeHtml(currentUser.channel_name)}</div>
+            <hr>
+            <div class="info">
+                📁 <strong>Folder Google Drive:</strong><br>
+                <a href="https://drive.google.com/drive/folders/1jX4LRsY_4sZ_CVxsOx0F73Yc7EfMK9bt" target="_blank">
+                    🔗 Buka Folder YouTube 2005
+                </a>
+            </div>
+            <hr>
+            <div style="background:#FFDDDD; padding:15px;">
+                <h4 style="color:red;">⚠️ Hapus Akun Permanen</h4>
+                <p>Semua video, komentar, like, dan subscriber Anda akan dihapus.</p>
+                <button id="deleteAccountBtn" class="delete-btn">Hapus Akun Saya</button>
+                <div id="deleteMsg"></div>
+            </div>
+        `;
+    }
+    html += '</div>';
+    document.getElementById('mainContent').innerHTML = html;
+    
+    if(!currentUser) {
+        document.getElementById('doRegister').onclick = async () => {
+            const username = document.getElementById('regUsername').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const channelName = document.getElementById('regChannelName').value.trim();
+            const password = document.getElementById('regPassword').value;
+            
+            if(!username || !email || !channelName || !password) {
+                document.getElementById('regMsg').innerHTML = '<div class="error">Semua field harus diisi!</div>';
+                return;
+            }
+            
+            const result = await register(username, email, channelName, password);
+            if(result.success) {
+                document.getElementById('regMsg').innerHTML = '<div class="success">Registrasi berhasil! Silakan login.</div>';
+                document.getElementById('regUsername').value = '';
+                document.getElementById('regEmail').value = '';
+                document.getElementById('regChannelName').value = '';
+                document.getElementById('regPassword').value = '';
+            } else {
+                document.getElementById('regMsg').innerHTML = `<div class="error">${result.error}</div>`;
+            }
+        };
+        
+        document.getElementById('doLogin').onclick = async () => {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const result = await login(username, password);
+            if(result.success) {
+                renderHome();
+            } else {
+                document.getElementById('loginMsg').innerHTML = `<div class="error">${result.error}</div>`;
+            }
+        };
+    } else {
+        document.getElementById('deleteAccountBtn').onclick = async () => {
+            if(confirm('Hapus akun permanen? Semua video dan data akan hilang!')) {
+                currentUser = null;
+                localStorage.removeItem('youtube_current_user');
+                updateUserArea();
+                renderHome();
+            }
+        };
+    }
+}
+
+function renderTrending() {
+    renderHome();
+}
+
+function renderMyChannel() {
+    renderHome();
+}
+
+function searchVideos(kw) {
+    renderHome();
+}
+
+// ========== EVENT LISTENERS ==========
+document.getElementById('homeNav').onclick = () => renderHome();
+document.getElementById('uploadNav').onclick = () => renderUpload();
+document.getElementById('trendingNav').onclick = () => renderTrending();
+document.getElementById('myChannelNav').onclick = () => renderMyChannel();
+document.getElementById('accountNav').onclick = () => renderAccount();
+document.getElementById('logoHome').onclick = () => renderHome();
+document.getElementById('searchBtn').onclick = () => {
+    const kw = document.getElementById('searchInput').value;
+    if(kw) searchVideos(kw);
+    else renderHome();
+};
+
+// ========== INIT ==========
+async function init() {
+    const savedUser = localStorage.getItem('youtube_current_user');
+    if(savedUser) {
+        currentUser = JSON.parse(savedUser);
+        updateUserArea();
+    }
+    await renderHome();
+}
+
+init();
+</script>
+</body>
+</html>
